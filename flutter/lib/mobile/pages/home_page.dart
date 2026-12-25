@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_hbb/folddesk/phone_home.dart';
 import 'package:flutter_hbb/mobile/pages/server_page.dart';
 import 'package:flutter_hbb/mobile/pages/settings_page.dart';
 import 'package:flutter_hbb/web/settings_page.dart';
@@ -47,6 +48,10 @@ class HomePageState extends State<HomePage> {
 
   void initPages() {
     _pages.clear();
+    if (isAndroid) {
+      _pages.addAll([PhoneHomePage(), ServerPage(), SettingsPage()]);
+      return;
+    }
     if (!bind.isIncomingOnly()) {
       _pages.add(ConnectionPage(
         appBarActions: [],
