@@ -125,17 +125,23 @@ jobs:
         with:
           version: ${{ env.LLVM_VERSION }}
 
+      # flutter-action needs `unzip`, which the windows-2022 image no longer has.
       - name: Install flutter
-        id: flutter
-        # arm64 builds with FLUTTER_WINDOWS_ARM_VERSION (>=3.44); x64 stays on FLUTTER_VERSION.
-        # subosito only ships an x64 Windows SDK (Flutter's release manifest lists x64 only),
-        # so it installs x64 on both arches. The arm64 runner re-bootstraps Dart to arm64 in
-        # the next step.
-        uses: subosito/flutter-action@2783a3f08e1baf891508463f8c6653c258246225  # v2.12.0; https://github.com/subosito/flutter-action/issues/277
-        with:
-          channel: "stable"
-          flutter-version: ${{ matrix.job.arch == 'aarch64' && env.FLUTTER_WINDOWS_ARM_VERSION || env.FLUTTER_VERSION }}
-          architecture: x64
+        run: |
+          $dest = "C:\hostedtoolcache\windows\flutter\stable-${{ env.FLUTTER_VERSION }}-x64"
+          curl.exe -sSfL --retry 3 -o flutter.zip https://storage.googleapis.com/flutter_infra_release/releases/stable/windows/flutter_windows_3.24.5-stable.zip
+          if ($LASTEXITCODE -ne 0) { throw 'Flutter download failed' }
+          if ((Get-FileHash flutter.zip -Algorithm SHA256).Hash -ne 'b8a7485acd3c6fb23a76b7ac09f89e8d93d62fbff7147c6f5f8c5686d949eeac') { throw 'flutter.zip: SHA-256 mismatch' }
+          7z x flutter.zip "-o$env:RUNNER_TEMP\flutter-unpack" -y -bso0
+          if ($LASTEXITCODE -ne 0) { throw 'Flutter unpack failed' }
+          New-Item -ItemType Directory -Force (Split-Path $dest) | Out-Null
+          Move-Item "$env:RUNNER_TEMP\flutter-unpack\flutter" $dest
+          Remove-Item flutter.zip
+          "FLUTTER_ROOT=$dest" >> $env:GITHUB_ENV
+          "PUB_CACHE=$dest\.pub-cache" >> $env:GITHUB_ENV
+          "$dest\bin" >> $env:GITHUB_PATH
+          "$dest\bin\cache\dart-sdk\bin" >> $env:GITHUB_PATH
+          "$dest\.pub-cache\bin" >> $env:GITHUB_PATH
 
       - name: Replace engine with rustdesk custom flutter engine
         if: ${{ matrix.job.arch == 'x86_64' }}
