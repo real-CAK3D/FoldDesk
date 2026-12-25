@@ -4,7 +4,6 @@ name: FoldDesk build
 on:
   push:
     branches: [main, "feature/**"]
-    paths-ignore: ["**.md"]
   workflow_dispatch:
 
 permissions:
