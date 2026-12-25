@@ -80,7 +80,7 @@ class BigButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(24),
           onTap: onTap,
           child: Container(
-            constraints: const BoxConstraints(minHeight: 128),
+            constraints: const BoxConstraints(minHeight: 112),
             padding: const EdgeInsets.all(20),
             child: Row(
               children: [

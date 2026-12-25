@@ -61,12 +61,19 @@ class _PcHomePaneState extends State<PcHomePane> {
                   ),
                 ]),
                 const SizedBox(height: 8),
-                TextButton(
-                    onPressed: () => askForPartnerId(context, 'phone'),
-                    child: const Text('Change linked phone')),
-                TextButton(
-                    onPressed: () => setState(() => _showOtherDevices = true),
-                    child: const Text('Other devices')),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 16,
+                  children: [
+                    TextButton(
+                        onPressed: () => askForPartnerId(context, 'phone'),
+                        child: const Text('Change linked phone')),
+                    TextButton(
+                        onPressed: () =>
+                            setState(() => _showOtherDevices = true),
+                        child: const Text('Other devices')),
+                  ],
+                ),
               ],
             ),
           ),

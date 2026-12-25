@@ -567,7 +567,21 @@ jobs:
           mkdir -p signed-apk; pushd signed-apk
           mv ../rustdesk-${{ env.VERSION }}-${{ matrix.job.arch }}${{ matrix.job.suffix }}.apk .
 
-      # https://github.com/r0adkll/sign-android-release/issues/84#issuecomment-1889636075
+      - name: Sign with the FoldDesk key
+        shell: bash
+        env:
+          KEY: ${{ secrets.ANDROID_SIGNING_KEY }}
+          KEY_ALIAS: ${{ secrets.ANDROID_ALIAS }}
+          KS_PASS: ${{ secrets.ANDROID_KEY_STORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          ks="$RUNNER_TEMP/folddesk.jks"
+          trap 'rm -f "$ks"' EXIT
+          printf '%s' "$KEY" | base64 -d > "$ks"
+          "$tools/apksigner" sign --ks "$ks" --ks-key-alias "$KEY_ALIAS" --ks-pass env:KS_PASS --out signed-apk/FoldDesk-Android.apk signed-apk/rustdesk-*.apk
+          rm signed-apk/rustdesk-*.apk
+          "$tools/apksigner" verify --print-certs signed-apk/FoldDesk-Android.apk | grep -i 9599882c2816e8390bcb4c13d03bb69f32f9e12d885a85c8371b10288636828e
 
       - name: Upload FoldDesk APK
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1

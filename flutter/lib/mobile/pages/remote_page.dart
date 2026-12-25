@@ -92,7 +92,7 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
   bool _showBar = !isWebDesktop;
   bool _showGestureHelp = false;
   String _value = '';
-  Orientation? _currentOrientation;
+  Size? _currentScreenSize;
   final _uniqueKey = UniqueKey();
   Timer? _iosKeyboardWorkaroundTimer;
 
@@ -556,11 +556,15 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
                         : SafeArea(
                             child:
                                 OrientationBuilder(builder: (ctx, orientation) {
-                              if (_currentOrientation != orientation) {
+                              // Opening a foldable changes the size but not
+                              // always the orientation.
+                              final screenSize = MediaQuery.sizeOf(ctx);
+                              if (_currentScreenSize != screenSize) {
                                 Timer(const Duration(milliseconds: 200), () {
+                                  if (!mounted) return;
                                   gFFI.dialogManager
                                       .resetMobileActionsOverlay(ffi: gFFI);
-                                  _currentOrientation = orientation;
+                                  _currentScreenSize = screenSize;
                                   gFFI.canvasModel.updateViewStyle();
                                 });
                               }
